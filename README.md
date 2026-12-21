@@ -4,6 +4,6 @@
 
 - 원문 숨기기/보이기: ⌘H 또는 Ctrl+H, Option(Alt)+H
 - 채점: ⌘Enter 또는 Ctrl+Enter
-- 이전·다음 항: Alt+← / → · 무작위: Alt+R · 약한 항: Alt+W
+- 이전·다음: Alt+← / → (nhis-law-study와 같은 순서: 법 조문 → 관련 시행령 → 관련 시행규칙) · 무작위: Alt+R · 약한 항: Alt+W
 
 조문 기준: 법률 제21687호(2027. 1. 1. 시행), 대통령령 제36867호, 보건복지부령 제1202호. 원본 데이터는 nhis-law-study의 data.json입니다.
