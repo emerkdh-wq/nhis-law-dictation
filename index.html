@@ -54,6 +54,12 @@ kbd{font:12px ui-monospace,Menlo,Consolas,monospace;background:#eef0f3;border:1p
 .help td{padding:2px 10px 2px 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:.92}
+body.side header .wrap,body.side main.wrap{max-width:1500px}
+body.side .work{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+body.side .work>.card{margin:14px 0 0;display:flex;flex-direction:column;min-width:0}
+body.side #origCard .mask{flex:1}
+body.side #ansCard textarea{flex:1;min-height:320px}
+@media (max-width:860px){body.side .work{display:block}body.side .work>.card{display:block}}
 @media (max-width:640px){select{max-width:100%}h1{width:100%}}
 </style>
 </head>
@@ -69,13 +75,15 @@ kbd{font:12px ui-monospace,Menlo,Consolas,monospace;background:#eef0f3;border:1p
   <button id="btnNext" title="다음 항 (Alt+→)">▶</button>
   <button id="btnRand" title="무작위 (Alt+R)">🎲 무작위</button>
   <button id="btnWeak" title="점수 낮은 항 위주 (Alt+W)">🔁 약한 항</button>
+  <span class="seg" id="laySeg" title="원문·받아쓰기 배치 (Alt+L)"><button data-lay="stack" aria-label="위아래 배치">⇅ 위아래</button><button data-lay="side" aria-label="좌우 배치">⇆ 좌우</button></span>
   <span class="seg" title="글자 크기 (Alt+- / Alt+=)"><button id="fsDown" aria-label="글자 작게">가−</button><select id="selFs" aria-label="글자 크기" style="border:0;border-radius:0">
     <option value="14">14</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="22">22</option><option value="24">24</option><option value="28">28</option><option value="32">32</option>
   </select><button id="fsUp" aria-label="글자 크게">가+</button></span>
 </div></header>
 
-<main class="wrap">
-  <section class="card">
+<main class="wrap" id="main">
+  <div class="work" id="work">
+  <section class="card" id="origCard">
     <div class="cardhead">
       <div><span class="ttl" id="ttl"></span> <span class="meta" id="best"></span><div class="meta" id="nextInfo"></div></div>
       <div class="row" style="margin:0">
@@ -89,7 +97,7 @@ kbd{font:12px ui-monospace,Menlo,Consolas,monospace;background:#eef0f3;border:1p
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" id="ansCard">
     <div class="cardhead">
       <div class="ttl" style="font-size:15px">받아쓰기</div>
       <div class="meta" id="cnt">0자</div>
@@ -103,6 +111,7 @@ kbd{font:12px ui-monospace,Menlo,Consolas,monospace;background:#eef0f3;border:1p
       <button id="btnCheck" class="pri">채점 <kbd style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">⌘↵</kbd></button>
     </div>
   </section>
+  </div>
 
   <section class="card" id="resCard" style="display:none">
     <div class="cardhead">
@@ -118,6 +127,7 @@ kbd{font:12px ui-monospace,Menlo,Consolas,monospace;background:#eef0f3;border:1p
       <tr><td><kbd>⌘↵</kbd> / <kbd>Ctrl+Enter</kbd></td><td>채점</td></tr>
       <tr><td><kbd>Alt+←</kbd> <kbd>Alt+→</kbd></td><td>이전·다음 (법 → 관련 시행령 → 관련 시행규칙 순)</td></tr>
       <tr><td><kbd>Alt+R</kbd> / <kbd>Alt+W</kbd></td><td>무작위 / 점수 낮은 항</td></tr>
+      <tr><td><kbd>Alt+L</kbd></td><td>원문·받아쓰기 배치 위아래 ↔ 좌우 (좁은 화면에서는 위아래로 표시)</td></tr>
       <tr><td><kbd>Alt+-</kbd> / <kbd>Alt+=</kbd></td><td>글자 작게 / 크게 (원문·입력칸·채점 결과)</td></tr>
     </table>
     <div id="srcInfo" style="margin-top:6px"></div>
@@ -143,7 +153,7 @@ const store = (() => {
   } catch(e) { return { get:(k,d)=>k in mem?mem[k]:d, set:(k,v)=>{mem[k]=v;} }; }
 })();
 const scores = store.get('nhisDict.scores', {});   // key -> best %
-const st = Object.assign({k:'L', a:0, u:0, punct:false, solid:false, autoHide:true, fs:16}, store.get('nhisDict.state', {}));
+const st = Object.assign({k:'L', a:0, u:0, punct:false, solid:false, autoHide:true, fs:16, lay:'stack'}, store.get('nhisDict.state', {}));
 let hidden = false;
 
 // ---------- 단위 목록 ----------
@@ -312,6 +322,14 @@ function setFs(v){
 }
 function stepFs(d){ const i=FS.indexOf(st.fs); setFs(FS[Math.min(FS.length-1,Math.max(0,i+d))]); toast('글자 크기 '+st.fs+'px'); }
 
+// ---------- 배치 ----------
+function setLay(v){
+  st.lay = v==='side' ? 'side' : 'stack';
+  document.body.classList.toggle('side', st.lay==='side');
+  document.querySelectorAll('#laySeg button').forEach(b=>b.classList.toggle('on', b.dataset.lay===st.lay));
+  store.set('nhisDict.state', st);
+}
+
 // ---------- 기타 ----------
 let tt; function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1100); }
 function updateCount(){ $('cnt').textContent=strip($('ans').value,false).length+'자 (띄어쓰기 제외)'; }
@@ -328,6 +346,7 @@ $('btnToggle').addEventListener('click',()=>{ toggle(); $('ans').focus(); });
 $('btnCheck').addEventListener('click',check);
 $('btnClear').addEventListener('click',()=>{ $('ans').value=''; updateCount(); $('resCard').style.display='none'; $('ans').focus(); });
 $('ans').addEventListener('input',updateCount);
+document.querySelectorAll('#laySeg button').forEach(b=>b.addEventListener('click',()=>{ setLay(b.dataset.lay); $('ans').focus(); }));
 $('selFs').addEventListener('change',e=>setFs(e.target.value));
 $('fsDown').addEventListener('click',()=>stepFs(-1));
 $('fsUp').addEventListener('click',()=>stepFs(1));
@@ -346,6 +365,7 @@ window.addEventListener('keydown',e=>{
     else if(e.key==='ArrowRight'){ e.preventDefault(); step(1); }
     else if(code==='KeyR'){ e.preventDefault(); rand(); }
     else if(code==='KeyW'){ e.preventDefault(); weak(); }
+    else if(code==='KeyL'){ e.preventDefault(); setLay(st.lay==='side'?'stack':'side'); toast(st.lay==='side'?'좌우 배치':'위아래 배치'); }
     else if(code==='Minus'){ e.preventDefault(); stepFs(-1); }
     else if(code==='Equal'){ e.preventDefault(); stepFs(1); }
   }
@@ -359,7 +379,7 @@ document.querySelectorAll('#kbdHint,.kbdH').forEach(el=>el.textContent=hk);
 if(isMac){ $('macNote').style.display=''; $('helpAlt').textContent='Option+H'; }
 else { $('helpCmd').remove(); $('ans').placeholder=$('ans').placeholder.replace('⌘H','Ctrl+H'); document.querySelectorAll('#btnCheck kbd').forEach(k=>k.textContent='Ctrl+↵'); }
 $('srcInfo').textContent='기준: '+['L','D','R'].map(k=>DATA.src[k]).join(' / ');
-setFs(st.fs);
+setFs(st.fs); setLay(st.lay);
 render(); setHidden(false);
 })();
 </script>

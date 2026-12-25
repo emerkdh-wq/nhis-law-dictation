@@ -4,6 +4,7 @@
 
 - 원문 숨기기/보이기: ⌘H 또는 Ctrl+H, Option(Alt)+H
 - 채점: ⌘Enter 또는 Ctrl+Enter
+- 배치: 상단 ⇅ 위아래 / ⇆ 좌우 또는 Option(Alt)+L (좁은 화면은 위아래)
 - 글자 크기: 상단 가−/가+ 또는 Option(Alt)+- / = (14~32px)
 - 이전·다음: Alt+← / → (nhis-law-study와 같은 순서: 법 조문 → 관련 시행령 → 관련 시행규칙) · 무작위: Alt+R · 약한 항: Alt+W
 
