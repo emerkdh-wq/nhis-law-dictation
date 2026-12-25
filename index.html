@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>국민건강보험법 조문 받아쓰기</title>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--sub:#6b7280;--line:#e3e6eb;--acc:#2f6fed;--ok:#0f8a4a;--okbg:#e3f6ec;--ng:#c62828;--ngbg:#fde7e7;--ex:#b26a00;--exbg:#fff1d6}
+:root{--fs:16px;--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--sub:#6b7280;--line:#e3e6eb;--acc:#2f6fed;--ok:#0f8a4a;--okbg:#e3f6ec;--ng:#c62828;--ngbg:#fde7e7;--ex:#b26a00;--exbg:#fff1d6}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
 header{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;position:sticky;top:0;z-index:5}
@@ -16,6 +16,7 @@ select,button{font:inherit;font-size:14px;border:1px solid var(--line);border-ra
 select{max-width:260px}
 button{cursor:pointer}
 button:hover{border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 button.pri:hover{filter:brightness(1.08)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -26,6 +27,7 @@ button.pri:hover{filter:brightness(1.08)}
 .cardhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .ttl{font-weight:700;font-size:17px}
 .meta{color:var(--sub);font-size:13px}
+.orig{font-size:var(--fs);line-height:1.75}
 .orig p{margin:0 0 4px}
 .orig .l2{padding-left:1.4em}.orig .l3{padding-left:2.8em}
 .mask{position:relative}
@@ -34,7 +36,7 @@ button.pri:hover{filter:brightness(1.08)}
 .mask.hidden .veil{display:flex}
 .mask.hidden.solid .orig{visibility:hidden}
 .veil b{color:var(--ink);font-size:15px}
-textarea{width:100%;min-height:180px;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;line-height:1.8;resize:vertical;background:#fcfcfd}
+textarea{width:100%;min-height:180px;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:var(--fs);line-height:1.8;resize:vertical;background:#fcfcfd}
 textarea:focus{outline:2px solid var(--acc);outline-offset:-1px;background:#fff}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .sp{flex:1}
@@ -42,7 +44,7 @@ label.chk{font-size:13px;color:var(--sub);display:inline-flex;gap:4px;align-item
 kbd{font:12px ui-monospace,Menlo,Consolas,monospace;background:#eef0f3;border:1px solid #d5d9e0;border-bottom-width:2px;border-radius:4px;padding:0 5px;color:#374151}
 .score{font-size:28px;font-weight:800}
 .score.good{color:var(--ok)}.score.mid{color:var(--ex)}.score.bad{color:var(--ng)}
-.diff{white-space:pre-wrap;word-break:break-all;line-height:1.9}
+.diff{font-size:var(--fs);white-space:pre-wrap;word-break:break-all;line-height:1.9}
 .diff .ok{color:var(--ink)}
 .diff .miss{background:var(--ngbg);color:var(--ng);text-decoration:underline wavy;text-underline-offset:3px}
 .diff .extra{background:var(--exbg);color:var(--ex);text-decoration:line-through}
@@ -67,6 +69,9 @@ kbd{font:12px ui-monospace,Menlo,Consolas,monospace;background:#eef0f3;border:1p
   <button id="btnNext" title="다음 항 (Alt+→)">▶</button>
   <button id="btnRand" title="무작위 (Alt+R)">🎲 무작위</button>
   <button id="btnWeak" title="점수 낮은 항 위주 (Alt+W)">🔁 약한 항</button>
+  <span class="seg" title="글자 크기 (Alt+- / Alt+=)"><button id="fsDown" aria-label="글자 작게">가−</button><select id="selFs" aria-label="글자 크기" style="border:0;border-radius:0">
+    <option value="14">14</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="22">22</option><option value="24">24</option><option value="28">28</option><option value="32">32</option>
+  </select><button id="fsUp" aria-label="글자 크게">가+</button></span>
 </div></header>
 
 <main class="wrap">
@@ -113,6 +118,7 @@ kbd{font:12px ui-monospace,Menlo,Consolas,monospace;background:#eef0f3;border:1p
       <tr><td><kbd>⌘↵</kbd> / <kbd>Ctrl+Enter</kbd></td><td>채점</td></tr>
       <tr><td><kbd>Alt+←</kbd> <kbd>Alt+→</kbd></td><td>이전·다음 (법 → 관련 시행령 → 관련 시행규칙 순)</td></tr>
       <tr><td><kbd>Alt+R</kbd> / <kbd>Alt+W</kbd></td><td>무작위 / 점수 낮은 항</td></tr>
+      <tr><td><kbd>Alt+-</kbd> / <kbd>Alt+=</kbd></td><td>글자 작게 / 크게 (원문·입력칸·채점 결과)</td></tr>
     </table>
     <div id="srcInfo" style="margin-top:6px"></div>
     <div id="macNote" style="margin-top:4px;display:none">※ Mac에서는 ⌘H가 브라우저 창 숨기기로 먼저 잡히는 경우가 있습니다. 그럴 땐 <kbd>Ctrl+H</kbd> 또는 <kbd>Option+H</kbd>를 쓰세요.</div>
@@ -137,7 +143,7 @@ const store = (() => {
   } catch(e) { return { get:(k,d)=>k in mem?mem[k]:d, set:(k,v)=>{mem[k]=v;} }; }
 })();
 const scores = store.get('nhisDict.scores', {});   // key -> best %
-const st = Object.assign({k:'L', a:0, u:0, punct:false, solid:false, autoHide:true}, store.get('nhisDict.state', {}));
+const st = Object.assign({k:'L', a:0, u:0, punct:false, solid:false, autoHide:true, fs:16}, store.get('nhisDict.state', {}));
 let hidden = false;
 
 // ---------- 단위 목록 ----------
@@ -296,6 +302,16 @@ function weak(){
   for(let i=0;i<list.length;i++){ r-=w[i]; if(r<=0){ const [k,a,u]=list[i]; go(k,a,u,true); return; } }
 }
 
+// ---------- 글자 크기 ----------
+const FS=[14,16,18,20,22,24,28,32];
+function setFs(v){
+  v=+v; if(!FS.includes(v)) v=16;
+  st.fs=v; document.documentElement.style.setProperty('--fs', v+'px');
+  $('selFs').value=v; $('fsDown').disabled=v===FS[0]; $('fsUp').disabled=v===FS[FS.length-1];
+  store.set('nhisDict.state', st);
+}
+function stepFs(d){ const i=FS.indexOf(st.fs); setFs(FS[Math.min(FS.length-1,Math.max(0,i+d))]); toast('글자 크기 '+st.fs+'px'); }
+
 // ---------- 기타 ----------
 let tt; function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1100); }
 function updateCount(){ $('cnt').textContent=strip($('ans').value,false).length+'자 (띄어쓰기 제외)'; }
@@ -312,6 +328,9 @@ $('btnToggle').addEventListener('click',()=>{ toggle(); $('ans').focus(); });
 $('btnCheck').addEventListener('click',check);
 $('btnClear').addEventListener('click',()=>{ $('ans').value=''; updateCount(); $('resCard').style.display='none'; $('ans').focus(); });
 $('ans').addEventListener('input',updateCount);
+$('selFs').addEventListener('change',e=>setFs(e.target.value));
+$('fsDown').addEventListener('click',()=>stepFs(-1));
+$('fsUp').addEventListener('click',()=>stepFs(1));
 $('optPunct').addEventListener('change',e=>{ st.punct=e.target.checked; store.set('nhisDict.state',st); });
 $('optSolid').addEventListener('change',e=>{ st.solid=e.target.checked; setHidden(hidden); store.set('nhisDict.state',st); });
 $('optAutoHide').addEventListener('change',e=>{ st.autoHide=e.target.checked; store.set('nhisDict.state',st); });
@@ -327,6 +346,8 @@ window.addEventListener('keydown',e=>{
     else if(e.key==='ArrowRight'){ e.preventDefault(); step(1); }
     else if(code==='KeyR'){ e.preventDefault(); rand(); }
     else if(code==='KeyW'){ e.preventDefault(); weak(); }
+    else if(code==='Minus'){ e.preventDefault(); stepFs(-1); }
+    else if(code==='Equal'){ e.preventDefault(); stepFs(1); }
   }
 }, true);
 
@@ -338,6 +359,7 @@ document.querySelectorAll('#kbdHint,.kbdH').forEach(el=>el.textContent=hk);
 if(isMac){ $('macNote').style.display=''; $('helpAlt').textContent='Option+H'; }
 else { $('helpCmd').remove(); $('ans').placeholder=$('ans').placeholder.replace('⌘H','Ctrl+H'); document.querySelectorAll('#btnCheck kbd').forEach(k=>k.textContent='Ctrl+↵'); }
 $('srcInfo').textContent='기준: '+['L','D','R'].map(k=>DATA.src[k]).join(' / ');
+setFs(st.fs);
 render(); setHidden(false);
 })();
 </script>
