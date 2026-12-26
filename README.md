@@ -4,6 +4,7 @@
 
 - 원문 숨기기/보이기: ⌘H 또는 Ctrl+H, Option(Alt)+H
 - 채점: ⌘Enter 또는 Ctrl+Enter
+- 힌트·약어: 받아쓰기 칸 위 ✎ 쓰기로 조문마다 입력, "힌트 보기" 또는 Option(Alt)+M로 켜고 끔. 빈칸 채우기 앱과 같은 저장소(nhis-memo)를 씀
 - 배치: 상단 ⇅ 위아래 / ⇆ 좌우 또는 Option(Alt)+L (좁은 화면은 위아래)
 - 글자 크기: 상단 가−/가+ 또는 Option(Alt)+- / = (14~32px)
 - 이전·다음: Alt+← / → (nhis-law-study와 같은 순서: 법 조문 → 관련 시행령 → 관련 시행규칙) · 무작위: Alt+R · 약한 항: Alt+W
