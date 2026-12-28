@@ -59,12 +59,20 @@ body.side .work{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:
 body.side .work>.card{margin:14px 0 0;display:flex;flex-direction:column;min-width:0}
 body.side #origCard .mask{flex:1}
 body.side #ansCard textarea{flex:1;min-height:320px}
-.memo{border:1px dashed #e2c46b;background:#fffaeb;border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.memo{border:1px dashed #e2c46b;background:#fffaeb;border-radius:8px;padding:4px 10px;margin-bottom:8px;font-size:12.5px;line-height:1.5}
 .memo.off{display:none}
-.memohead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#8a6500}
-.memotext{white-space:pre-wrap;word-break:break-all;font-size:var(--fs);line-height:1.7;color:#4a3b00;margin-top:2px}
-.memotext.empty{color:#b9a66a;font-size:13px;font-weight:400}
-#memoInput{min-height:70px;background:#fff}
+.memohead{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#8a6500;font-weight:700}
+.memohead .meta{font-size:12px;font-weight:400}
+.memolist{margin:2px 0 1px}
+.memorow{display:flex;gap:6px;align-items:baseline;padding:1px 0}
+.memorow .lb{flex:none;min-width:4.2em;color:#a07a12;font-weight:700;font-size:12px}
+.memorow .tx{white-space:pre-wrap;word-break:break-all;color:#4a3b00;flex:1}
+.memorow input{flex:1;font:inherit;font-size:12.5px;border:1px solid #ecd9a0;border-radius:5px;padding:1px 6px;background:#fff;min-width:0}
+.memorow input:focus{outline:1px solid #d4a62a;border-color:#d4a62a}
+.memorow .src{flex:none;max-width:38%;color:#b29a5a;font-size:11.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.memoempty{color:#b9a66a}
+.memowarn{background:#fde7e7;color:#c62828;border-radius:5px;padding:2px 6px;margin:3px 0;font-weight:700}
+button.mini{font-size:12px;padding:1px 8px}
 button.mini{font-size:12px;padding:3px 9px}
 @media (max-width:860px){body.side .work{display:block}body.side .work>.card{display:block}}
 @media (max-width:640px){select{max-width:100%}h1{width:100%}}
@@ -110,12 +118,9 @@ button.mini{font-size:12px;padding:3px 9px}
       <div class="meta" id="cnt">0자</div>
     </div>
     <div class="memo" id="memoBox">
-      <div class="memohead"><span>💡 힌트·약어 <span class="meta" id="memoScope"></span></span><button id="btnMemoEdit" class="mini">✎ 쓰기</button></div>
-      <div class="memotext" id="memoText"></div>
-      <div id="memoEditor" style="display:none">
-        <textarea id="memoInput" rows="3" placeholder="이 조문에 대한 힌트나 약어 (예: 적용대상 → 국내거주 국민, 제외: 의료급여·유공자)"></textarea>
-        <div class="row" style="margin-top:6px"><span class="meta">⌘↵ 저장 · Esc 취소 · 비우고 저장하면 삭제</span><span class="sp"></span><button id="btnMemoCancel" class="mini">취소</button><button id="btnMemoSave" class="mini pri">저장</button></div>
-      </div>
+      <div class="memohead"><span>💡 힌트 <span class="meta" id="memoScope"></span></span><button id="btnMemoEdit" class="mini" title="문단마다 힌트 쓰기 (입력하면 바로 저장)">✎ 쓰기</button></div>
+      <div class="memowarn" id="memoWarn" style="display:none">⚠ 이 브라우저에서는 저장소가 막혀 힌트가 저장되지 않습니다 (사파리 개인정보 보호 모드나 로컬 파일 실행 등). 웹 주소로 열어 주세요.</div>
+      <div class="memolist" id="memoList"></div>
     </div>
     <textarea id="ans" placeholder="원문을 숨기고(⌘H) 여기에 그대로 써 보세요. 항 번호(①)와 띄어쓰기는 채점에서 빼고 봅니다." spellcheck="false" autocomplete="off"></textarea>
     <div class="row">
@@ -143,7 +148,7 @@ button.mini{font-size:12px;padding:3px 9px}
       <tr><td><kbd>⌘↵</kbd> / <kbd>Ctrl+Enter</kbd></td><td>채점</td></tr>
       <tr><td><kbd>Alt+←</kbd> <kbd>Alt+→</kbd></td><td>이전·다음 (법 → 관련 시행령 → 관련 시행규칙 순)</td></tr>
       <tr><td><kbd>Alt+R</kbd> / <kbd>Alt+W</kbd></td><td>무작위 / 점수 낮은 항</td></tr>
-      <tr><td><kbd>Alt+M</kbd></td><td>힌트·약어 보기 켜기/끄기 (조문마다 ✎ 쓰기로 입력, 빈칸 채우기 앱과 함께 저장)</td></tr>
+      <tr><td><kbd>Alt+M</kbd></td><td>힌트 보기 켜기/끄기 (✎ 쓰기로 문단마다 입력, 쓰는 즉시 저장, 빈칸 채우기 앱과 함께 씀)</td></tr>
       <tr><td><kbd>Alt+L</kbd></td><td>원문·받아쓰기 배치 위아래 ↔ 좌우 (좁은 화면에서는 위아래로 표시)</td></tr>
       <tr><td><kbd>Alt+-</kbd> / <kbd>Alt+=</kbd></td><td>글자 작게 / 크게 (원문·입력칸·채점 결과)</td></tr>
     </table>
@@ -242,6 +247,7 @@ function setHidden(h){
   $('mask').classList.toggle('hidden',h);
   $('mask').classList.toggle('solid',st.solid);
   $('toggleLbl').textContent=h?'원문 보기':'원문 숨기기';
+  if(memoEditing){ const f=document.activeElement, k=f&&f.dataset&&f.dataset.key; renderMemo(); if(k){ const n=$('memoList').querySelector('input[data-key="'+k+'"]'); if(n){ n.focus(); n.selectionStart=n.selectionEnd=n.value.length; } } }
 }
 function toggle(){ setHidden(!hidden); toast(hidden?'원문 숨김':'원문 표시'); }
 
@@ -339,38 +345,97 @@ function setFs(v){
 }
 function stepFs(d){ const i=FS.indexOf(st.fs); setFs(FS[Math.min(FS.length-1,Math.max(0,i+d))]); toast('글자 크기 '+st.fs+'px'); }
 
-// ---------- 힌트 메모 (빈칸 채우기 앱과 공유: localStorage 'nhis-memo', 조 단위) ----------
+// ---------- 힌트 메모 (빈칸 채우기 앱과 공유: localStorage 'nhis-memo', 문단 단위 열쇠) ----------
+/* 문단별 힌트 열쇠. 빈칸 채우기(nhis-law-study/blank)와 받아쓰기(nhis-law-dictation)가 같은 함수를 써야 한다.
+   id: 조문 id(L5, L41-2, D2, R4-2), texts: 그 조의 모든 문단을 순서대로 (받아쓰기는 항을 이어 붙인 것)
+   결과 예: L5#①, L5#①.2, L5#①.2.가, D19#…1), 번호 없는 문단은 L1#본 */
+function memoKeys(id,texts){
+  let c='',h='',m='';const n={};
+  return texts.map(t=>{
+    let x,last='';
+    if(x=t.match(/^\s*([①-⑳㉑-㉟])/)){c=x[1];h=m=''}
+    else if(x=t.match(/^\s*(\d+(?:의\d+)?)\.\s/)){h=x[1];m=''}
+    else if(x=t.match(/^\s*([가-힣](?:의\d+)?)\.\s/)) m=x[1];
+    else{x=t.match(/^\s*(\d+(?:의\d+)?|[가-힣])\)/);last=x?x[1]+')':'본'}
+    const k=id+'#'+[c,h,m,last].filter(Boolean).join('.');
+    n[k]=(n[k]||0)+1;
+    return n[k]>1?k+'~'+n[k]:k;
+  });
+}
 const MEMO_KEY='nhis-memo';
+let memoOK=true;
+try{ const k='__memo_test'; localStorage.setItem(k,'1'); localStorage.removeItem(k); }catch(e){ memoOK=false; }
 function memoAll(){ try{ const v=JSON.parse(localStorage.getItem(MEMO_KEY)||'{}'); return v&&typeof v==='object'?v:{}; }catch(e){ return {}; } }
 function artId(k,a){ return k+DATA[k][a][0].replace(/^제/,'').replace('조의','-').replace('조',''); }
-function memoGet(){ const m=memoAll()[artId(st.k,st.a)]; return m&&typeof m.t==='string'?m.t:''; }
-function memoSave(text){
-  const all=memoAll(); const id=artId(st.k,st.a);   // 저장 직전 전체를 다시 읽고 이 조문만 바꿈
-  if(text.trim()) all[id]={t:text, at:Date.now()}; else delete all[id];
-  try{ localStorage.setItem(MEMO_KEY, JSON.stringify(all)); return true; }catch(e){ toast('저장하지 못했습니다 (브라우저 저장소 차단)'); return false; }
+function memoText(all,key){ const m=all[key]; return m&&typeof m.t==='string'?m.t:''; }
+// 열쇠 하나만 바꿔 저장: 저장 직전에 전체를 다시 읽는다
+function memoPut(key,text){
+  const all=memoAll();
+  if(text.trim()) all[key]={t:text, at:Date.now()}; else delete all[key];
+  try{ localStorage.setItem(MEMO_KEY, JSON.stringify(all)); return true; }
+  catch(e){ memoOK=false; $('memoWarn').style.display=''; return false; }
 }
+// 지금 항의 문단들: [열쇠, 원문]
+function unitParas(k,a,u){
+  const art=DATA[k][a], id=artId(k,a);
+  const texts=art[2].flatMap(x=>x[1].map(p=>p[1]));
+  const keys=memoKeys(id,texts);
+  let off=0; for(let i=0;i<u;i++) off+=art[2][i][1].length;
+  const n=art[2][u]?art[2][u][1].length:0;
+  return keys.slice(off,off+n).map((key,i)=>[key,texts[off+i]]);
+}
+function keyLabel(key){ const s=key.split('#')[1]||''; return s==='본'?'본문':s.replace(/\.본$/,'').split('.').join(' '); }
 let memoEditing=false;
 function renderMemo(){
   $('memoBox').classList.toggle('off', !st.memo);
   $('optMemo').checked=st.memo;
-  const art=arts()[st.a]; $('memoScope').textContent='· '+KNAME[st.k]+' '+art[0]+' 전체';
-  const t=memoGet(), el=$('memoText');
-  el.textContent = t || '아직 없습니다. ✎ 쓰기로 이 조문의 힌트나 약어를 적어 두세요.';
-  el.classList.toggle('empty', !t);
-  $('btnMemoEdit').textContent = t ? '✎ 고치기' : '✎ 쓰기';
-  if(memoEditing) closeMemo();
+  $('memoWarn').style.display=memoOK?'none':'';
+  const list=$('memoList'); list.innerHTML='';
+  const art=arts()[st.a]; if(!art||!art[2][st.u]){ $('memoScope').textContent=''; return; }
+  const all=memoAll(), id=artId(st.k,st.a), paras=unitParas(st.k,st.a,st.u);
+  $('memoScope').textContent='· '+KNAME[st.k]+' '+art[0]+(art[2][st.u][0]==='본문'?'':' '+art[2][st.u][0]);
+  $('btnMemoEdit').textContent=memoEditing?'완료':'✎ 쓰기';
+  const row=(lb,cls)=>{ const r=document.createElement('div'); r.className='memorow'+(cls?' '+cls:''); const l=document.createElement('span'); l.className='lb'; l.textContent=lb; r.appendChild(l); list.appendChild(r); return r; };
+  const old=memoText(all,id);   // 예전 조 전체 힌트: 글이 있을 때만
+  let shown=0;
+  if(old){
+    const r=row('조 전체');
+    if(memoEditing){ r.appendChild(memoInput(id,old)); }
+    else { const s=document.createElement('span'); s.className='tx'; s.textContent=old; r.appendChild(s); }
+    shown++;
+  }
+  paras.forEach(([key,text])=>{
+    const v=memoText(all,key);
+    if(!memoEditing && !v) return;
+    const r=row(keyLabel(key));
+    if(memoEditing){
+      r.appendChild(memoInput(key,v));
+      const src=document.createElement('span'); src.className='src'; src.title=text; src.textContent=text.replace(/^\s*([①-⑳㉑-㉟]|\d+(의\d+)?\.|[가-힣](의\d+)?\.)\s*/,'').slice(0,40);
+      if(!hidden) r.appendChild(src);
+    } else { const s=document.createElement('span'); s.className='tx'; s.textContent=v; r.appendChild(s); }
+    shown++;
+  });
+  if(!shown){ const d=document.createElement('div'); d.className='memoempty'; d.textContent='이 항에는 힌트가 없습니다. ✎ 쓰기로 문단마다 적어 두세요.'; list.appendChild(d); }
 }
-function openMemo(){
-  if(!st.memo){ st.memo=true; store.set('nhisDict.state',st); renderMemo(); }
-  memoEditing=true; $('memoInput').value=memoGet();
-  $('memoEditor').style.display=''; $('memoText').style.display='none'; $('btnMemoEdit').style.display='none';
-  $('memoInput').focus();
+// 입력 칸: 만들 때의 열쇠를 붙잡아 두고, 입력할 때마다 그 열쇠로 바로 저장
+function memoInput(key,val){
+  const inp=document.createElement('input'); inp.type='text'; inp.value=val; inp.placeholder='힌트·약어'; inp.dataset.key=key;
+  inp.setAttribute('autocomplete','off'); inp.spellcheck=false;
+  inp.addEventListener('input',()=>memoPut(key,inp.value));
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key==='Escape'){ e.preventDefault(); e.stopPropagation();
+      const ins=[...$('memoList').querySelectorAll('input')]; const i=ins.indexOf(inp);
+      if(e.key==='Enter' && !e.metaKey && !e.ctrlKey && ins[i+1]) ins[i+1].focus(); else { memoEditing=false; renderMemo(); $('ans').focus(); } }
+  });
+  return inp;
 }
-function closeMemo(){
-  memoEditing=false; $('memoEditor').style.display='none'; $('memoText').style.display=''; $('btnMemoEdit').style.display='';
+function toggleMemoEdit(){
+  memoEditing=!memoEditing;
+  if(memoEditing && !st.memo){ st.memo=true; store.set('nhisDict.state',st); }
+  renderMemo();
+  if(memoEditing){ const f=$('memoList').querySelector('input'); if(f) f.focus(); } else $('ans').focus();
 }
-function saveMemo(){ if(memoSave($('memoInput').value)){ memoEditing=false; renderMemo(); toast('힌트 저장'); $('ans').focus(); } }
-function toggleMemo(){ st.memo=!st.memo; store.set('nhisDict.state',st); renderMemo(); toast(st.memo?'힌트 보기':'힌트 숨김'); }
+function toggleMemo(){ st.memo=!st.memo; if(!st.memo) memoEditing=false; store.set('nhisDict.state',st); renderMemo(); toast(st.memo?'힌트 보기':'힌트 숨김'); }
 
 // ---------- 배치 ----------
 function setLay(v){
@@ -397,15 +462,9 @@ $('btnCheck').addEventListener('click',check);
 $('btnClear').addEventListener('click',()=>{ $('ans').value=''; updateCount(); $('resCard').style.display='none'; $('ans').focus(); });
 $('ans').addEventListener('input',updateCount);
 document.querySelectorAll('#laySeg button').forEach(b=>b.addEventListener('click',()=>{ setLay(b.dataset.lay); $('ans').focus(); }));
-$('btnMemoEdit').addEventListener('click',openMemo);
-$('btnMemoSave').addEventListener('click',saveMemo);
-$('btnMemoCancel').addEventListener('click',()=>{ closeMemo(); $('ans').focus(); });
-$('optMemo').addEventListener('change',e=>{ st.memo=e.target.checked; store.set('nhisDict.state',st); renderMemo(); });
-$('memoInput').addEventListener('keydown',e=>{
-  if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); saveMemo(); }
-  else if(e.key==='Escape'){ e.preventDefault(); closeMemo(); $('ans').focus(); }
-});
-window.addEventListener('storage',e=>{ if(e.key===MEMO_KEY && !memoEditing) renderMemo(); });
+$('btnMemoEdit').addEventListener('click',toggleMemoEdit);
+$('optMemo').addEventListener('change',e=>{ st.memo=e.target.checked; if(!st.memo) memoEditing=false; store.set('nhisDict.state',st); renderMemo(); });
+window.addEventListener('storage',e=>{ if(e.key!==MEMO_KEY) return; const f=document.activeElement; if(memoEditing && f && f.dataset && f.dataset.key) return; renderMemo(); });
 $('selFs').addEventListener('change',e=>setFs(e.target.value));
 $('fsDown').addEventListener('click',()=>stepFs(-1));
 $('fsUp').addEventListener('click',()=>stepFs(1));
@@ -418,7 +477,7 @@ window.addEventListener('keydown',e=>{
   const code=e.code, key=(e.key||'').toLowerCase();
   const isH = code==='KeyH' || key==='h' || key==='ㅗ';
   if(isH && (e.metaKey||e.ctrlKey||e.altKey) && !e.shiftKey){ e.preventDefault(); e.stopPropagation(); toggle(); return; }
-  if((e.metaKey||e.ctrlKey) && e.key==='Enter'){ e.preventDefault(); if(e.target&&e.target.id==='memoInput') saveMemo(); else check(); return; }
+  if((e.metaKey||e.ctrlKey) && e.key==='Enter'){ e.preventDefault(); if(e.target&&e.target.dataset&&e.target.dataset.key){ memoEditing=false; renderMemo(); $('ans').focus(); } else check(); return; }
   if(e.altKey && !e.metaKey && !e.ctrlKey){
     if(e.key==='ArrowLeft'){ e.preventDefault(); step(-1); }
     else if(e.key==='ArrowRight'){ e.preventDefault(); step(1); }
