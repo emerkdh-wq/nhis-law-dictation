@@ -59,6 +59,9 @@ body.side .work{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:
 body.side .work>.card{margin:14px 0 0;display:flex;flex-direction:column;min-width:0}
 body.side #origCard .mask{flex:1}
 body.side #ansCard textarea{flex:1;min-height:320px}
+.abbr{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fafbfc}
+.abbr textarea{min-height:120px;font-size:13px;line-height:1.6;margin-top:6px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.diff .abbr{background:#e6f0ff;color:#1d4fb8;text-decoration:underline dotted;text-underline-offset:3px}
 .sum{border:1px solid #cfe0fb;background:#f3f8ff;border-radius:8px;padding:4px 10px;margin-bottom:8px;font-size:13px;line-height:1.55}
 .sum.off{display:none}
 .sumhead{color:#2456b8;font-weight:700;font-size:12.5px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
@@ -135,9 +138,9 @@ button.mini{font-size:12px;padding:3px 9px}
       <div class="memowarn" id="memoWarn" style="display:none">⚠ 이 브라우저에서는 저장소가 막혀 힌트가 저장되지 않습니다 (사파리 개인정보 보호 모드나 로컬 파일 실행 등). 웹 주소로 열어 주세요.</div>
       <div class="memolist" id="memoList"></div>
     </div>
-    <textarea id="ans" placeholder="원문을 숨기고(⌘H) 여기에 그대로 써 보세요. 항 번호(①)와 띄어쓰기는 채점에서 빼고 봅니다." spellcheck="false" autocomplete="off"></textarea>
+    <textarea id="ans" placeholder="원문을 숨기고(⌘H) 여기에 그대로 써 보세요. 띄어쓰기·특수문자·항 번호(①)는 채점하지 않고, 약어(대령정·피자 등)도 맞게 봅니다." spellcheck="false" autocomplete="off"></textarea>
     <div class="row">
-      <label class="chk"><input type="checkbox" id="optPunct"> 문장부호 무시</label>
+      <button id="btnAbbr" class="mini" title="약어 사전 고치기">📖 약어 <span id="abbrCnt"></span></button>
       <label class="chk"><input type="checkbox" id="optAutoHide" checked> 새 항으로 가면 자동 숨김</label>
       <label class="chk" title="Alt+G"><input type="checkbox" id="optSum" checked> 구조 요약</label>
       <label class="chk" title="Alt+M"><input type="checkbox" id="optMemo" checked> 힌트 보기</label>
@@ -145,13 +148,18 @@ button.mini{font-size:12px;padding:3px 9px}
       <button id="btnClear">지우기</button>
       <button id="btnCheck" class="pri">채점 <kbd style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">⌘↵</kbd></button>
     </div>
+    <div id="abbrPanel" class="abbr" style="display:none">
+      <div class="meta">한 줄에 하나씩 <b>약어=원문</b>. 원문이 여러 가지면 <b>|</b>로 나눕니다. 띄어쓰기·기호는 무시하고, 원문을 그대로 써도 맞습니다. 쓰는 즉시 저장됩니다.</div>
+      <textarea id="abbrInput" spellcheck="false" rows="6"></textarea>
+      <div class="row" style="margin-top:4px"><span class="sp"></span><button id="abbrReset" class="mini">기본값으로</button><button id="abbrClose" class="mini">닫기</button></div>
+    </div>
   </section>
   </div>
 
   <section class="card" id="resCard" style="display:none">
     <div class="cardhead">
       <div><span class="score" id="score"></span> <span class="meta" id="scoreMeta"></span></div>
-      <div class="legend"><span class="ok">맞음</span><span class="miss" style="background:var(--ngbg);color:var(--ng)">빠뜨림/틀림(원문)</span><span style="background:var(--exbg);color:var(--ex);text-decoration:line-through">잘못 쓴 글자</span></div>
+      <div class="legend"><span class="ok">맞음</span><span class="miss" style="background:var(--ngbg);color:var(--ng)">빠뜨림/틀림(원문)</span><span style="background:var(--exbg);color:var(--ex);text-decoration:line-through">잘못 쓴 글자</span><span style="background:#e6f0ff;color:#1d4fb8">약어로 맞음</span></div>
     </div>
     <div class="diff" id="diff"></div>
   </section>
@@ -245,7 +253,7 @@ function render(){
   const box=$('orig'); box.innerHTML='';
   if(un) un[1].forEach(([lv,t])=>{ const p=document.createElement('p'); p.className='l'+lv; p.textContent=t; box.appendChild(p); });
   else box.textContent='이 조에는 내용이 없습니다.';
-  $('veilInfo').textContent= un? '원문 '+strip(origText(),false).length+'자 (띄어쓰기 제외)':'';
+  $('veilInfo').textContent= un? '원문 '+strip(origText()).length+'자 (띄어쓰기·기호 제외)':'';
   $('ans').value=''; updateCount();
   $('resCard').style.display='none';
   store.set('nhisDict.state', st);
@@ -268,20 +276,50 @@ function setHidden(h){
 function toggle(){ setHidden(!hidden); toast(hidden?'원문 숨김':'원문 표시'); }
 
 // ---------- 채점 ----------
-const PUNCT=/[.,ㆍ·・･:;!?'"“”‘’「」『』()\[\]〈〉<>\-–—~…/]/;
-const EQUIV={'·':'ㆍ','・':'ㆍ','･':'ㆍ','“':'"','”':'"','‘':"'",'’':"'"};
-function norm(c){ return EQUIV[c]||c; }
-function skip(c,punct){ return /\s/.test(c) || /[①-⑳㉑-㉟]/.test(c) || (punct && PUNCT.test(c)); }
-function strip(s,punct){ let o=''; for(const c of s) if(!skip(c,punct)) o+=norm(c); return o; }
+// ---------- 채점 기준: 한글·영문·숫자만 비교 (띄어쓰기·특수문자·원문자 번호 제외) ----------
+const KEEP=/[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9]/;
+function strip(s){ let o=''; for(const c of s) if(KEEP.test(c)) o+=c; return o; }
 
+// ---------- 약어: "약어=원문|원문2" 한 줄씩. 원문은 띄어쓰기·특수문자를 빼고 비교 ----------
+const ABBR_DEFAULT=['대령정=대통령령으로 정하는|대통령령으로 정한다','부령정=보건복지부령으로 정하는|보건복지부령으로 정한다','피자=피부양자','직가=직장가입자','지가=지역가입자'].join('\n');
+let abbrText=store.get('nhisDict.abbr', ABBR_DEFAULT);
+function parseAbbr(txt){
+  const out=[];
+  txt.split('\n').forEach(line=>{
+    const i=line.indexOf('='); if(i<1) return;
+    const ab=strip(line.slice(0,i)), fulls=line.slice(i+1).split('|').map(strip).filter(Boolean);
+    if(ab && fulls.length) out.push({ab, fulls});
+  });
+  return out;
+}
+// 글자 단위로 나누되, 약어 사전의 원문(답안에서는 약어도)을 한 덩어리로 묶는다. s,e는 원래 문자열의 위치
+function tokenize(str, isAns, dict){
+  const ch=[]; [...str].forEach((c,i)=>{ if(KEEP.test(c)) ch.push([c,i]); });
+  const pats=[];
+  dict.forEach((d,di)=>{ d.fulls.forEach(f=>pats.push([f,di])); if(isAns) pats.push([d.ab,di]); });
+  pats.sort((a,b)=>b[0].length-a[0].length);
+  const toks=[]; let j=0;
+  while(j<ch.length){
+    let hit=null;
+    for(const [p,di] of pats){
+      if(p.length>ch.length-j) continue;
+      let ok=true; for(let q=0;q<p.length;q++){ if(ch[j+q][0]!==p[q]){ ok=false; break; } }
+      if(ok){ hit=[p,di]; break; }
+    }
+    if(hit){ const L=hit[0].length; toks.push({v:'\u0001'+hit[1], s:ch[j][1], e:ch[j+L-1][1]+1, t:hit[0], ab:dict[hit[1]].ab}); j+=L; }
+    else { toks.push({v:ch[j][0], s:ch[j][1], e:ch[j][1]+1, t:ch[j][0]}); j++; }
+  }
+  return toks;
+}
+
+function updAbbrCnt(){ $('abbrCnt').textContent='('+parseAbbr(abbrText).length+')'; }
 function check(){
   const orig=origText(); if(!orig) return;
   const ans=$('ans').value;
   if(!ans.trim()){ toast('먼저 받아써 보세요'); return; }
-  const punct=st.punct;
-  // 비교용 글자 배열(원문은 위치 기억)
-  const A=[], Ai=[]; [...orig].forEach((c,i)=>{ if(!skip(c,punct)){ A.push(norm(c)); Ai.push(i);} });
-  const B=[]; for(const c of ans) if(!skip(c,punct)) B.push(norm(c));
+  const dict=parseAbbr(abbrText);
+  const TA=tokenize(orig,false,dict), TB=tokenize(ans,true,dict);
+  const A=TA.map(x=>x.v), B=TB.map(x=>x.v);
   const n=A.length, m=B.length;
   if(n*m>16e6){ toast('너무 깁니다. 항 단위로 나눠서 써 주세요'); return; }
   // LCS
@@ -290,27 +328,30 @@ function check(){
     L[i*W+j]= A[i]===B[j] ? L[(i+1)*W+j+1]+1 : Math.max(L[(i+1)*W+j], L[i*W+j+1]);
   const ops=[]; let i=0,j=0;
   while(i<n||j<m){
-    if(i<n&&j<m&&A[i]===B[j]){ ops.push(['ok',i]); i++; j++; }
-    else if(j<m&&(i>=n||L[i*W+j+1]>=L[(i+1)*W+j])){ ops.push(['ex',B[j]]); j++; }
+    if(i<n&&j<m&&A[i]===B[j]){ ops.push(['ok',i,j]); i++; j++; }
+    else if(j<m&&(i>=n||L[i*W+j+1]>=L[(i+1)*W+j])){ ops.push(['ex',j]); j++; }
     else { ops.push(['miss',i]); i++; }
   }
   const lcs=L[0];
   const pct = n? Math.max(0, Math.round((lcs - (m-lcs)*0.5)/n*100)) : 0;
-  // 렌더: 원문 기준 + 잘못 쓴 글자 삽입
+  // 렌더: 원문 기준 + 잘못 쓴 글자 삽입. 약어로 맞힌 곳은 밑줄 점선
   const origArr=[...orig]; const out=$('diff'); out.innerHTML='';
-  let pos=0, cur=null, buf='';
-  const flush=()=>{ if(buf){ const s=document.createElement('span'); s.className=cur; s.textContent=buf; out.appendChild(s);} buf=''; };
-  const put=(cls,t)=>{ if(cls!==cur){ flush(); cur=cls; } buf+=t; };
+  let pos=0, cur=null, buf='', curTitle='';
+  const flush=()=>{ if(buf){ const s=document.createElement('span'); s.className=cur; if(curTitle) s.title=curTitle; s.textContent=buf; out.appendChild(s);} buf=''; };
+  const put=(cls,txt,title)=>{ title=title||''; if(cls!==cur||title!==curTitle){ flush(); cur=cls; curTitle=title; } buf+=txt; };
+  let abHits=0;
   for(const op of ops){
-    if(op[0]==='ex'){ put('extra',op[1]); continue; }
-    const oi=Ai[op[1]];
-    while(pos<oi){ put(cur==='extra'?'ok':(cur||'ok'), origArr[pos]); pos++; }   // 건너뛴 공백·번호
-    put(op[0]==='ok'?'ok':'miss', origArr[oi]); pos=oi+1;
+    if(op[0]==='ex'){ put('extra',TB[op[1]].t); continue; }
+    const tk=TA[op[1]];
+    while(pos<tk.s){ put(cur==='extra'||cur==='abbr'?'ok':(cur||'ok'), origArr[pos]); pos++; }   // 건너뛴 공백·기호·번호
+    let cls=op[0]==='ok'?'ok':'miss', title='';
+    if(op[0]==='ok' && tk.ab && TB[op[2]].t===tk.ab){ cls='abbr'; title='약어 '+tk.ab+'(으)로 맞음'; abHits++; }
+    put(cls, origArr.slice(tk.s,tk.e).join(''), title); pos=tk.e;
   }
-  while(pos<origArr.length){ put(cur||'ok', origArr[pos]); pos++; }
+  while(pos<origArr.length){ put(cur==='abbr'?'ok':(cur||'ok'), origArr[pos]); pos++; }
   flush();
   const s=$('score'); s.textContent=pct+'%'; s.className='score '+(pct>=95?'good':pct>=70?'mid':'bad');
-  $('scoreMeta').textContent=`맞음 ${lcs}/${n}자 · 빠뜨림 ${n-lcs} · 잘못 씀 ${m-lcs}`+(pct===100?' 🎉 완벽!':'');
+  $('scoreMeta').textContent=`맞음 ${lcs}/${n} · 빠뜨림 ${n-lcs} · 잘못 씀 ${m-lcs}`+(abHits?` · 약어 ${abHits}곳`:'')+(pct===100?' 🎉 완벽!':'');
   $('resCard').style.display='';
   const key=unitKey(st.k,st.a,st.u);
   if(scores[key]==null || pct>scores[key]){ scores[key]=pct; store.set('nhisDict.scores',scores); fillUnits(); $('best').textContent='최고 '+pct+'%'; }
@@ -482,7 +523,7 @@ function setLay(v){
 
 // ---------- 기타 ----------
 let tt; function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1100); }
-function updateCount(){ $('cnt').textContent=strip($('ans').value,false).length+'자 (띄어쓰기 제외)'; }
+function updateCount(){ $('cnt').textContent=strip($('ans').value).length+'자 (띄어쓰기·기호 제외)'; }
 
 // ---------- 이벤트 ----------
 document.querySelectorAll('#srcSeg button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.k,0,0,true)));
@@ -504,7 +545,10 @@ window.addEventListener('storage',e=>{ if(e.key!==MEMO_KEY) return; const f=docu
 $('selFs').addEventListener('change',e=>setFs(e.target.value));
 $('fsDown').addEventListener('click',()=>stepFs(-1));
 $('fsUp').addEventListener('click',()=>stepFs(1));
-$('optPunct').addEventListener('change',e=>{ st.punct=e.target.checked; store.set('nhisDict.state',st); });
+$('btnAbbr').addEventListener('click',()=>{ const p=$('abbrPanel'); const open=p.style.display==='none'; p.style.display=open?'':'none'; if(open) $('abbrInput').focus(); });
+$('abbrInput').addEventListener('input',e=>{ abbrText=e.target.value; store.set('nhisDict.abbr',abbrText); updAbbrCnt(); });
+$('abbrReset').addEventListener('click',()=>{ abbrText=ABBR_DEFAULT; $('abbrInput').value=abbrText; store.set('nhisDict.abbr',abbrText); updAbbrCnt(); toast('기본 약어로 되돌림'); });
+$('abbrClose').addEventListener('click',()=>{ $('abbrPanel').style.display='none'; $('ans').focus(); });
 $('optSolid').addEventListener('change',e=>{ st.solid=e.target.checked; setHidden(hidden); store.set('nhisDict.state',st); });
 $('optAutoHide').addEventListener('change',e=>{ st.autoHide=e.target.checked; store.set('nhisDict.state',st); });
 
@@ -529,7 +573,7 @@ window.addEventListener('keydown',e=>{
 
 // ---------- 초기화 ----------
 if(!DATA[st.k]) st.k='L';
-$('optPunct').checked=st.punct; $('optSolid').checked=st.solid; $('optAutoHide').checked=st.autoHide;
+$('abbrInput').value=abbrText; updAbbrCnt(); $('optSolid').checked=st.solid; $('optAutoHide').checked=st.autoHide;
 const hk=isMac?'⌘H':'Ctrl+H';
 document.querySelectorAll('#kbdHint,.kbdH').forEach(el=>el.textContent=hk);
 if(isMac){ $('macNote').style.display=''; $('helpAlt').textContent='Option+H'; }
